@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shopping Cart – IFIX SOLUTION</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cart.css">
+</head>
+<body>
+  <script src="navbar.js"></script>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-box">IF</div>
+    <div class="logo-texts">
+      <div class="logo-name">IFIX SOLUTION</div>
+      <div class="logo-sub">Apple Specialist &middot; Sri Lanka</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <div class="toggle-wrap" id="themeBtn" title="Toggle theme">
+      <div class="toggle-knob" id="themeEmoji">&#9728;&#65039;</div>
+    </div>
+    <button class="nav-cart" onclick="window.location.href='shoppingcart.html'">
+      &#128722; Cart <span class="nav-cart-count" id="cartNum">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══ CART PAGE ═══ -->
+<main class="cart-page">
+  <div class="cart-container">
+
+    <div class="cart-heading">
+      <h1>Shopping Cart</h1>
+      <p id="cartSubtitle">0 items in your cart</p>
+    </div>
+
+    <div class="cart-grid" id="cartGrid">
+
+      <!-- Left: product table -->
+      <div class="cart-table-wrap">
+        <div class="cart-table-head">
+          <span>PRODUCT</span>
+          <span>COLOR</span>
+          <span>PRICE</span>
+          <span>QUANTITY</span>
+          <span>TOTAL</span>
+          <span>ACTION</span>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <div class="cart-empty" id="emptyState">
+            <div class="cart-empty-icon">&#128722;</div>
+            <h2>Your cart is empty</h2>
+            <p>Browse our products and add something you love.</p>
+            <a href="index.html" class="cart-empty-btn">Continue Shopping</a>
+          </div>
+        </div>
+
+        <div class="cart-footer" id="cartFooter" style="display:none">
+          <button class="cart-clear" id="clearCartBtn">Clear Cart</button>
+        </div>
+      </div>
+
+      <!-- Right: order summary -->
+      <div class="order-summary" id="orderSummary" style="display:none">
+        <h2>Order Summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">LKR 0</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span class="summary-shipping">Calculated at checkout</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="summaryTotal">LKR 0</span>
+        </div>
+        <button class="btn-checkout" id="checkoutBtn">Proceed to Checkout</button>
+        <button class="btn-continue" onclick="window.location.href='index.html'">Continue Shopping</button>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div class="cart-site-footer">
+  &copy; 2026 IFIX SOLUTION. All rights reserved. &middot; Sri Lanka's most trusted Apple specialist.
+</div>
+
+<a class="wa-float" href="https://wa.me/94777510638" target="_blank" rel="noopener" title="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<div class="cart-toast" id="cartToast"></div>
+
+<script>
+// ── Theme ─────────────────────────────────────────────────
+(function(){
+  var body  = document.body;
+  var btn   = document.getElementById('themeBtn');
+  var emoji = document.getElementById('themeEmoji');
+  if (localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark');
+    emoji.textContent = '\uD83C\uDF19';
+  }
+  btn.addEventListener('click', function(){
+    var dark = body.classList.toggle('dark');
+    emoji.textContent = dark ? '\uD83C\uDF19' : '\u2600\uFE0F';
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+})();
+
+// ── Helpers ───────────────────────────────────────────────
+function getCart(){
+  try{ return JSON.parse(localStorage.getItem('ifixCart'))||[]; }catch(_){ return []; }
+}
+function saveCart(c){ localStorage.setItem('ifixCart', JSON.stringify(c)); }
+function parsePrice(str){
+  if(!str) return 0;
+  return parseInt(String(str).replace(/[^\d]/g,''),10)||0;
+}
+function fmtPrice(n){
+  // Format: LKR 297,000
+  return 'LKR ' + n.toLocaleString('en-US');
+}
+function totalQty(cart){ return cart.reduce(function(s,i){return s+i.qty;},0); }
+function toast(msg){
+  var t = document.getElementById('cartToast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2000);
+}
+function updateBadge(){
+  var el = document.getElementById('cartNum');
+  if(el) el.textContent = totalQty(getCart());
+}
+
+// ── Build one row ─────────────────────────────────────────
+function buildRow(item, idx){
+  var price     = parsePrice(item.price);
+  var lineTotal = price * item.qty;
+
+  // Image: use img tag, fallback to phone emoji text
+  var imgInner = item.img
+    ? '<img src="'+item.img+'" alt="'+item.name+'" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'block\'">' +
+      '<span style="display:none;font-size:24px">&#128241;</span>'
+    : '<span style="font-size:24px">&#128241;</span>';
+
+  var storageBadge = item.storage
+    ? '<span class="cart-product-storage">'+item.storage+'</span>'
+    : '';
+
+  // Use string concat (no template literals) to avoid encoding issues
+  var row = '';
+  row += '<div class="cart-row" data-idx="'+idx+'">';
+
+  // 1. PRODUCT
+  row += '<div class="cart-product">';
+  row +=   '<div class="cart-img-wrap">'+imgInner+'</div>';
+  row +=   '<div class="cart-product-info">';
+  row +=     '<div class="cart-product-name">'+item.name+'</div>';
+  row +=     '<div class="cart-product-sub">'+(item.brand||'Apple')+'</div>';
+  row +=     storageBadge;
+  row +=   '</div>';
+  row += '</div>';
+
+  // 2. COLOR
+  row += '<div class="cart-color">';
+  row +=   '<span class="cart-color-swatch" style="background:'+(item.colorHex||'#999')+'"></span>';
+  row +=   '<span class="cart-color-name">'+(item.color||'&mdash;')+'</span>';
+  row += '</div>';
+
+  // 3. PRICE (current only, no strikethrough)
+  row += '<div class="cart-price" data-label="Price">'+fmtPrice(price)+'</div>';
+
+  // 4. QUANTITY
+  row += '<div class="cart-qty-cell">';
+  row +=   '<div class="cart-qty">';
+  row +=     '<button class="qty-btn" data-action="dec" data-idx="'+idx+'">&minus;</button>';
+  row +=     '<span class="qty-val">'+item.qty+'</span>';
+  row +=     '<button class="qty-btn" data-action="inc" data-idx="'+idx+'">+</button>';
+  row +=   '</div>';
+  row += '</div>';
+
+  // 5. TOTAL
+  row += '<div class="cart-total" data-label="Total">'+fmtPrice(lineTotal)+'</div>';
+
+  // 6. ACTION
+  row += '<div class="cart-action">';
+  row +=   '<button class="cart-del" data-idx="'+idx+'" title="Remove">&#128465;</button>';
+  row += '</div>';
+
+  row += '</div>';
+  return row;
+}
+
+// ── Render ────────────────────────────────────────────────
+function renderCart(){
+  var cart      = getCart();
+  var itemsEl   = document.getElementById('cartItems');
+  var footerEl  = document.getElementById('cartFooter');
+  var emptyEl   = document.getElementById('emptyState');
+  var summaryEl = document.getElementById('orderSummary');
+  var gridEl    = document.getElementById('cartGrid');
+  var subtitle  = document.getElementById('cartSubtitle');
+
+  var qty = totalQty(cart);
+  subtitle.textContent = qty + ' item' + (qty!==1?'s':'') + ' in your cart';
+  updateBadge();
+
+if(cart.length === 0){
+    itemsEl.innerHTML =
+      '<div class="cart-empty" id="emptyState">' +
+      '<div class="cart-empty-icon">&#128722;</div>' +
+      '<h2>Your cart is empty</h2>' +
+      '<p>Browse our products and add something you love.</p>' +
+      '<a href="index.html" class="cart-empty-btn">Continue Shopping</a>' +
+      '</div>';
+    footerEl.style.display  = 'none';
+    summaryEl.style.display = 'none';
+    gridEl.style.gridTemplateColumns = '1fr';
+    return;
+  }
+
+  summaryEl.style.display = '';
+  gridEl.style.gridTemplateColumns = '';
+
+  var html = '';
+  cart.forEach(function(item,i){ html += buildRow(item,i); });
+  itemsEl.innerHTML = html;
+  footerEl.style.display = '';
+
+  // Totals — current price only
+  var subtotal = 0;
+  cart.forEach(function(item){ subtotal += parsePrice(item.price) * item.qty; });
+  document.getElementById('summarySubtotal').textContent = fmtPrice(subtotal);
+  document.getElementById('summaryTotal').textContent    = fmtPrice(subtotal);
+
+  // Qty buttons
+  document.querySelectorAll('.qty-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var i = parseInt(btn.getAttribute('data-idx'),10);
+      var action = btn.getAttribute('data-action');
+      var c = getCart();
+      if(action==='inc'){ c[i].qty += 1; }
+      if(action==='dec'){
+        c[i].qty -= 1;
+        if(c[i].qty <= 0){ c.splice(i,1); toast('Item removed'); }
+      }
+      saveCart(c); renderCart();
+    });
+  });
+
+  // Delete buttons
+  document.querySelectorAll('.cart-del').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var i = parseInt(btn.getAttribute('data-idx'),10);
+      var c = getCart();
+      c.splice(i,1);
+      saveCart(c); renderCart();
+      toast('Item removed');
+    });
+  });
+}
+
+// Clear cart
+document.getElementById('clearCartBtn').addEventListener('click', function(){
+  if(confirm('Clear all items from cart?')){ saveCart([]); renderCart(); toast('Cart cleared'); }
+});
+
+// Checkout 
+document.getElementById('checkoutBtn').addEventListener('click', function(){
+  var cart = getCart();
+  if(!cart.length) return;
+  window.location.href = 'checkout.html';
+});
+
+renderCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Checkout – IFIX SOLUTION</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0d1117;
+  --bg2:         #161b27;
+  --bg3:         #1e2535;
+  --border:      rgba(255,255,255,0.07);
+  --border2:     rgba(255,255,255,0.12);
+  --text:        #fbfbf7;
+  --text2:       #8b92a5;
+  --accent:      #7c5cfc;
+  --accent2:     #9b7dfd;
+  --accent-glow: rgba(124,92,252,0.25);
+  --danger:      #ff4d6a;
+  --success:     #22c55e;
+  --radius:      14px;
+  --radius-sm:   8px;
+  --shadow:      0 4px 24px rgba(0,0,0,0.4);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── Navbar ───────────────────────────────────────────── */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  height: 64px;
+  background: rgba(13,17,23,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-box {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: #fff; letter-spacing: 0.5px;
+}
+.logo-name { font-weight: 700; font-size: 15px; color: var(--text); }
+.logo-sub  { font-size: 11px; color: var(--text2); margin-top: -1px; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.toggle-wrap {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; transition: background .2s;
+}
+.toggle-wrap:hover { background: var(--bg2); }
+.nav-cart {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+}
+.nav-cart:hover { background: var(--bg2); border-color: var(--accent); }
+.nav-cart-count {
+  background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 700;
+  min-width: 20px; height: 20px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 5px;
+}
+
+/* ── Breadcrumb ───────────────────────────────────────── */
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  padding: 18px 2rem 0;
+  font-size: 13px; color: var(--text2);
+  max-width: 1200px; margin: 0 auto;
+}
+.breadcrumb a { color: var(--text2); text-decoration: none; transition: color .2s; }
+.breadcrumb a:hover { color: var(--accent2); }
+.breadcrumb span { color: var(--text); font-weight: 500; }
+.bc-sep { opacity: .4; }
+
+/* ── Main Layout ──────────────────────────────────────── */
+.checkout-page {
+  max-width: 1200px; margin: 0 auto;
+  padding: 24px 2rem 80px;
+}
+.checkout-heading { margin-bottom: 28px; }
+.checkout-heading h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.checkout-heading p  { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+/* Steps indicator */
+.steps {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 32px;
+}
+.step {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500;
+}
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  border: 2px solid var(--border2);
+  color: var(--text2);
+  transition: all .3s;
+}
+.step.active .step-num  { background: var(--accent); border-color: var(--accent); color: #fff; }
+.step.active .step-lbl  { color: var(--text); }
+.step.done .step-num    { background: var(--success); border-color: var(--success); color: #fff; }
+.step-lbl { color: var(--text2); }
+.step-line {
+  flex: 1; height: 1px; background: var(--border2);
+  margin: 0 12px; max-width: 60px;
+}
+
+/* Two-column grid */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .checkout-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Card ─────────────────────────────────────────────── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.2px;
+  margin-bottom: 22px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(124,92,252,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+
+/* ── Form Fields ──────────────────────────────────────── */
+.form-grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.form-grid-1 { display: grid; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+  color: var(--text2); text-transform: uppercase;
+}
+.field label .opt {
+  font-size: 11px; font-weight: 400; color: var(--text2);
+  text-transform: none; letter-spacing: 0; margin-left: 4px;
+  opacity: .6;
+}
+.field input,
+.field select {
+  background: var(--bg3);
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit; font-size: 14px; font-weight: 400;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  width: 100%;
+  appearance: none; -webkit-appearance: none;
+}
+.field input::placeholder { color: var(--text2); opacity: .5; }
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.field input.error { border-color: var(--danger); }
+.field .err-msg { font-size: 11px; color: var(--danger); display: none; }
+.field input.error ~ .err-msg { display: block; }
+
+/* Select arrow */
+.select-wrap { position: relative; }
+.select-wrap select { padding-right: 36px; cursor: pointer; }
+.select-wrap::after {
+  content: '▾';
+  position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--text2); pointer-events: none; font-size: 13px;
+}
+
+/* Delivery zone radio cards */
+.zone-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zone-card {
+  position: relative; cursor: pointer;
+}
+.zone-card input[type="radio"] { display: none; }
+.zone-inner {
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 14px 14px 12px;
+  background: var(--bg3);
+  transition: all .2s;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.zone-card input:checked + .zone-inner {
+  border-color: var(--accent);
+  background: rgba(124,92,252,0.08);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+.zone-card:hover .zone-inner { border-color: var(--accent2); }
+.zone-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.zone-desc { font-size: 11px; color: var(--text2); }
+.zone-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px;
+  margin-top: 4px; width: fit-content;
+}
+.zone-badge.free { background: rgba(34,197,94,0.15); color: var(--success); }
+.zone-dot {
+  position: absolute; top: 12px; right: 12px;
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--border2);
+  background: var(--bg3);
+  transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.zone-card input:checked ~ .zone-inner .zone-dot-hidden,
+.zone-card input:checked + .zone-inner { --show: 1; }
+
+/* ── Order Summary Card ───────────────────────────────── */
+.summary-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: sticky; top: 88px;
+}
+.summary-title {
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.summary-items { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+.summary-item {
+  display: flex; align-items: center; gap: 12px;
+}
+.si-img {
+  width: 52px; height: 52px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; overflow: hidden; font-size: 22px;
+}
+.si-img img { width: 100%; height: 100%; object-fit: cover; }
+.si-info { flex: 1; min-width: 0; }
+.si-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.si-qty-badge {
+  background: var(--bg3); border: 1px solid var(--border2);
+  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+  color: var(--text2);
+}
+.si-price { font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+.summary-sep { height: 1px; background: var(--border); margin: 4px 0 12px; }
+
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: var(--text2); margin-bottom: 9px;
+}
+.summary-row.total {
+  font-size: 16px; font-weight: 700; color: var(--text);
+  padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px;
+}
+.summary-row.total span:last-child { color: var(--accent2); }
+.summary-row .free-tag {
+  color: var(--success); font-weight: 600; font-size: 12px;
+}
+
+.summary-empty {
+  text-align: center; padding: 24px 0;
+  color: var(--text2); font-size: 13px;
+}
+
+/* ── Proceed Button ───────────────────────────────────── */
+.btn-proceed {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--accent), #9b5de5);
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; margin-top: 18px;
+  transition: all .25s;
+  letter-spacing: 0.2px;
+  position: relative; overflow: hidden;
+}
+.btn-proceed::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity .2s;
+}
+.btn-proceed:hover::after { opacity: 1; }
+.btn-proceed:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(124,92,252,0.45); }
+.btn-proceed:active { transform: translateY(0); }
+.btn-proceed:disabled {
+  opacity: 0.45; cursor: not-allowed;
+  transform: none; box-shadow: none;
+}
+.btn-proceed:disabled::after { opacity: 0; }
+
+.btn-back {
+  width: 100%; padding: 12px;
+  background: transparent; border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text2); font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; margin-top: 10px;
+  transition: all .2s;
+}
+.btn-back:hover { border-color: var(--text2); color: var(--text); }
+
+/* Secure badge */
+.secure-note {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; color: var(--text2);
+  margin-top: 12px; opacity: .7;
+}
+
+/* ── Footer ───────────────────────────────────────────── */
+.site-footer {
+  text-align: center; font-size: 12px; color: var(--text2);
+  padding: 24px; border-top: 1px solid var(--border); margin-top: 40px;
+}
+
+/* ── WhatsApp Float ───────────────────────────────────── */
+.wa-float {
+  position: fixed; bottom: 24px; right: 24px; z-index: 200;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: #25d366;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  transition: transform .2s, box-shadow .2s;
+}
+.wa-float:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,0.55); }
+.wa-float svg { width: 26px; height: 26px; fill: #fff; }
+
+/* ── Toast ────────────────────────────────────────────── */
+.cart-toast {
+  position: fixed; bottom: 88px; right: 24px; z-index: 999;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-size: 13px; font-weight: 500;
+  padding: 10px 18px; border-radius: 10px;
+  box-shadow: var(--shadow); opacity: 0;
+  transform: translateY(8px); transition: all .3s; pointer-events: none;
+}
+.cart-toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Dark mode ────────────────────────────────────────── */
+body:not(.dark) {
+  --bg:     #f4f6fb;
+  --bg2:    #ffffff;
+  --bg3:    #f0f2f8;
+  --border: rgba(0,0,0,0.07);
+  --border2:rgba(0,0,0,0.12);
+  --text:   #111827;
+  --text2:  #6b7280;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 600px) {
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .zone-options { grid-template-columns: 1fr; }
+  .checkout-page { padding: 16px 1rem 60px; }
+  .card { padding: 20px; }
+  .navbar { padding: 0 1rem; }
+}
+#orderNote:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+#orderNote::placeholder {
+  color: var(--text2);
+  opacity: .5;
+}
+body:not(.dark) .logo-name {
+  color: #f8f8fa;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-box">IF</div>
+    <div class="logo-texts">
+      <div class="logo-name">IFIX SOLUTION</div>
+      <div class="logo-sub">Apple Specialist · Sri Lanka</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <div class="toggle-wrap" id="themeBtn" title="Toggle theme">
+      <div class="toggle-knob" id="themeEmoji">&#9728;&#65039;</div>
+    </div>
+    <button class="nav-cart" onclick="window.location.href='shoppingcart.html'">
+      &#128722; Cart <span class="nav-cart-count" id="cartNum">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══ BREADCRUMB ═══ -->
+<div class="breadcrumb">
+  <a href="index.html">Home</a>
+  <span class="bc-sep">›</span>
+  <a href="shoppingcart.html">Cart</a>
+  <span class="bc-sep">›</span>
+  <span>Checkout</span>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<main class="checkout-page">
+
+  <div class="checkout-heading">
+    <h1>Checkout</h1>
+    <p>Fill in your details to complete your order</p>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step active">
+      <div class="step-num">1</div>
+      <div class="step-lbl">Information</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <div class="step-lbl">Payment</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <div class="step-lbl">Confirmation</div>
+    </div>
+  </div>
+
+  <div class="checkout-grid">
+
+    <!-- ── LEFT: Forms ── -->
+    <div class="checkout-left">
+
+      <!-- Customer Information -->
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">👤</div>
+          Customer Information
+        </div>
+        <div class="form-grid-2" style="margin-bottom:14px">
+          <div class="field">
+            <label>First Name</label>
+            <input type="text" id="firstName" placeholder="John" autocomplete="given-name">
+            <span class="err-msg">First name is required</span>
+          </div>
+          <div class="field">
+            <label>Last Name</label>
+            <input type="text" id="lastName" placeholder="Smith" autocomplete="family-name">
+            <span class="err-msg">Last name is required</span>
+          </div>
+        </div>
+        <div class="form-grid-1">
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="john@example.com" autocomplete="email">
+            <span class="err-msg">Valid email is required</span>
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="+94 77 123 4567" autocomplete="tel">
+            <span class="err-msg">Phone number is required</span>
+          </div>
+          <div class="field">
+            <label>Company Name <span class="opt">(optional)</span></label>
+            <input type="text" id="company" placeholder="Your company" autocomplete="organization">
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping Address -->
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">📦</div>
+          Shipping Address
+        </div>
+        <div class="form-grid-1">
+          <div class="field">
+            <label>Street Address</label>
+            <input type="text" id="street" placeholder="123 Main Street, Apartment 4B" autocomplete="street-address">
+            <span class="err-msg">Street address is required</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label>City</label>
+              <input type="text" id="city" placeholder="Colombo" autocomplete="address-level2">
+              <span class="err-msg">City is required</span>
+            </div>
+            <div class="field">
+              <label>Postal Code</label>
+              <input type="text" id="postal" placeholder="00100" autocomplete="postal-code">
+              <span class="err-msg">Postal code is required</span>
+            </div>
+          </div>
+
+          <!-- Delivery Zone -->
+          <div class="field">
+            <label>Delivery Zone</label>
+            <div class="zone-options">
+              <label class="zone-card">
+                <input type="radio" name="zone" value="inside" id="zoneInside" checked>
+                <div class="zone-inner">
+                  <div class="zone-name">🏙️ Inside Colombo</div>
+                  <div class="zone-desc">Colombo city & suburbs</div>
+                  <span class="zone-badge free">✓ Free Delivery</span>
+                </div>
+              </label>
+              <label class="zone-card">
+                <input type="radio" name="zone" value="outside" id="zoneOutside">
+                <div class="zone-inner">
+                  <div class="zone-name">🗺️ Outside Colombo</div>
+                  <div class="zone-desc">All other provinces</div>
+                  <span class="zone-badge free">✓ Free Delivery</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Order Note <span class="opt">(optional)</span></label>
+            <textarea id="orderNote" placeholder="Any special instructions for your order..." rows="3" style="
+              background: var(--bg3);
+              border: 1.5px solid var(--border2);
+              border-radius: var(--radius-sm);
+              color: var(--text);
+              font-family: inherit;
+              font-size: 14px;
+              padding: 11px 14px;
+              outline: none;
+              resize: vertical;
+              transition: border-color .2s, box-shadow .2s;
+              width: 100%;
+              min-height: 90px;
+            "></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT: Order Summary ── -->
+    <div class="checkout-right">
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+
+        <div class="summary-items" id="summaryItems">
+          <div class="summary-empty" id="summaryEmpty">No items in cart</div>
+        </div>
+
+        <div class="summary-sep"></div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">LKR 0</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span class="free-tag" id="shippingLabel">Free</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="summaryTotal">LKR 0</span>
+        </div>
+
+        <button class="btn-proceed" id="proceedBtn" disabled onclick="handleProceed()">
+          🔒 Proceed to Payment
+        </button>
+        <button class="btn-back" onclick="window.location.href='shoppingcart.html'">
+          ← Back to Cart
+        </button>
+
+        <div class="secure-note">
+          🔒 SSL Secured &nbsp;·&nbsp; Your data is safe
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="cart-site-footer" style="text-align:center;font-size:12px;color:#8b92a5;padding:24px;border-top:1px solid rgba(255,255,255,0.07)">
+  © 2026 IFIX SOLUTION. All rights reserved. · Sri Lanka's most trusted Apple specialist.
+</div>
+
+<a class="wa-float" href="https://wa.me/94777510638" target="_blank" rel="noopener" title="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<div class="cart-toast" id="cartToast"></div>
+
+<script>
+// ── Theme ────────────────────────────────────────────────
+(function(){
+  var body  = document.body;
+  var btn   = document.getElementById('themeBtn');
+  var emoji = document.getElementById('themeEmoji');
+
+  // Default = light. Only go dark if user explicitly saved 'dark'
+  if (localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark');
+    emoji.textContent = '🌙';
+  } else {
+    body.classList.remove('dark');
+    emoji.textContent = '☀️';
+  }
+
+  btn.addEventListener('click', function(){
+    var dark = body.classList.toggle('dark');
+    emoji.textContent = dark ? '🌙' : '☀️';
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+})();
+
+// ── Cart Helpers ─────────────────────────────────────────
+function getCart(){
+  try{ return JSON.parse(localStorage.getItem('ifixCart'))||[]; }catch(_){ return []; }
+}
+function parsePrice(str){
+  if(!str) return 0;
+  return parseInt(String(str).replace(/[^\d]/g,''),10)||0;
+}
+function fmtPrice(n){
+  return 'LKR ' + n.toLocaleString('en-US');
+}
+function totalQty(cart){ return cart.reduce(function(s,i){return s+i.qty;},0); }
+function toast(msg){
+  var t = document.getElementById('cartToast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+// ── Badge ────────────────────────────────────────────────
+function updateBadge(){
+  var el = document.getElementById('cartNum');
+  if(el) el.textContent = totalQty(getCart());
+}
+updateBadge();
+
+// ── Render Order Summary ─────────────────────────────────
+function renderSummary(){
+  var cart = getCart();
+  var itemsEl = document.getElementById('summaryItems');
+  var emptyEl = document.getElementById('summaryEmpty');
+
+  if(!cart.length){
+    itemsEl.innerHTML = '<div class="summary-empty">No items in cart.<br><a href="iphone.html" style="color:var(--accent2)">Continue Shopping</a></div>';
+    document.getElementById('summarySubtotal').textContent = 'LKR 0';
+    document.getElementById('summaryTotal').textContent    = 'LKR 0';
+    return;
+  }
+
+  var html = '';
+  cart.forEach(function(item){
+    var price = parsePrice(item.price) * item.qty;
+    var imgHtml = item.img
+      ? '<img src="'+item.img+'" alt="'+item.name+'" onerror="this.style.display=\'none\'">'
+      : '📱';
+    html += '<div class="summary-item">';
+    html +=   '<div class="si-img">'+imgHtml+'</div>';
+    html +=   '<div class="si-info">';
+    html +=     '<div class="si-name">'+item.name+'</div>';
+    html +=     '<div class="si-meta">';
+    if(item.storage) html += item.storage;
+    if(item.color)   html += (item.storage?' · ':'')+item.color;
+    html +=     '</div>';
+    html +=   '</div>';
+    html +=   '<span class="si-qty-badge">x'+item.qty+'</span>';
+    html +=   '<div class="si-price">'+fmtPrice(price)+'</div>';
+    html += '</div>';
+  });
+  itemsEl.innerHTML = html;
+
+  var subtotal = 0;
+  cart.forEach(function(item){ subtotal += parsePrice(item.price) * item.qty; });
+  document.getElementById('summarySubtotal').textContent = fmtPrice(subtotal);
+  document.getElementById('summaryTotal').textContent    = fmtPrice(subtotal);
+}
+renderSummary();
+
+// ── Required fields for validation ──────────────────────
+var requiredFields = ['firstName','lastName','email','phone','street','city','postal'];
+
+function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+function validateField(id){
+  var el = document.getElementById(id);
+  var val = el.value.trim();
+  var empty = val === '';
+  var invalid = (id === 'email') ? (!isValidEmail(val) && val !== '') : false;
+  if(empty || invalid){
+    el.classList.add('error');
+    return false;
+  } else {
+    el.classList.remove('error');
+    return true;
+  }
+}
+
+function checkFormComplete(){
+  var allFilled = requiredFields.every(function(id){
+    var el = document.getElementById(id);
+    var val = el.value.trim();
+    if(id === 'email') return isValidEmail(val);
+    return val !== '';
+  });
+  var hasCart = getCart().length > 0;
+  document.getElementById('proceedBtn').disabled = !(allFilled && hasCart);
+}
+
+// Live validation
+requiredFields.forEach(function(id){
+  var el = document.getElementById(id);
+  el.addEventListener('input', function(){
+    validateField(id);
+    checkFormComplete();
+  });
+  el.addEventListener('blur', function(){
+    validateField(id);
+  });
+});
+
+// ── Proceed Handler ──────────────────────────────────────
+function handleProceed(){
+  var allValid = requiredFields.every(function(id){ return validateField(id); });
+  if(!allValid){ toast('Please fill in all required fields'); return; }
+
+  var cart = getCart();
+  if(!cart.length){ toast('Your cart is empty'); return; }
+
+  // Save customer & shipping data for payment page
+  var zone = document.querySelector('input[name="zone"]:checked').value;
+  var orderData = {
+    firstName: document.getElementById('firstName').value.trim(),
+    lastName:  document.getElementById('lastName').value.trim(),
+    email:     document.getElementById('email').value.trim(),
+    phone:     document.getElementById('phone').value.trim(),
+    company:   document.getElementById('company').value.trim(),
+    street:    document.getElementById('street').value.trim(),
+    city:      document.getElementById('city').value.trim(),
+    postal:    document.getElementById('postal').value.trim(),
+    zone:      zone,
+    note:      document.getElementById('orderNote') ? document.getElementById('orderNote').value.trim() : ''
+  };
+  localStorage.setItem('ifixOrderData', JSON.stringify(orderData));
+
+  // Navigate to payment page
+  window.location.href = 'payment.html';
+}
+
+// Initial check
+checkFormComplete();
+</script>
+</body>
+</html>

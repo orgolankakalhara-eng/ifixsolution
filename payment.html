@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Payment – IFIX SOLUTION</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0d1117;
+  --bg2:         #161b27;
+  --bg3:         #1e2535;
+  --border:      rgba(255,255,255,0.07);
+  --border2:     rgba(255,255,255,0.12);
+  --text:        #fbfbf7;
+  --text2:       #8b92a5;
+  --accent:      #7c5cfc;
+  --accent2:     #9b7dfd;
+  --accent-glow: rgba(124,92,252,0.25);
+  --danger:      #ff4d6a;
+  --success:     #22c55e;
+  --radius:      14px;
+  --radius-sm:   8px;
+  --shadow:      0 4px 24px rgba(0,0,0,0.4);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── Navbar ───────────────────────────────────────────── */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  height: 64px;
+  background: rgba(13,17,23,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-box {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: #fff; letter-spacing: 0.5px;
+}
+.logo-name { font-weight: 700; font-size: 15px; color: var(--text); }
+.logo-sub  { font-size: 11px; color: var(--text2); margin-top: -1px; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.toggle-wrap {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; transition: background .2s;
+}
+.toggle-wrap:hover { background: var(--bg2); }
+.nav-cart {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+}
+.nav-cart:hover { background: var(--bg2); border-color: var(--accent); }
+.nav-cart-count {
+  background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 700;
+  min-width: 20px; height: 20px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 5px;
+}
+
+/* ── Breadcrumb ───────────────────────────────────────── */
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  padding: 18px 2rem 0;
+  font-size: 13px; color: var(--text2);
+  max-width: 1200px; margin: 0 auto;
+}
+.breadcrumb a { color: var(--text2); text-decoration: none; transition: color .2s; }
+.breadcrumb a:hover { color: var(--accent2); }
+.breadcrumb span { color: var(--text); font-weight: 500; }
+.bc-sep { opacity: .4; }
+
+/* ── Main Layout ──────────────────────────────────────── */
+.payment-page {
+  max-width: 1200px; margin: 0 auto;
+  padding: 24px 2rem 80px;
+}
+.payment-heading { margin-bottom: 28px; }
+.payment-heading h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.payment-heading p  { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+/* Steps indicator */
+.steps {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 32px;
+}
+.step {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500;
+}
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  border: 2px solid var(--border2);
+  color: var(--text2);
+  transition: all .3s;
+}
+.step.active .step-num  { background: var(--accent); border-color: var(--accent); color: #fff; }
+.step.active .step-lbl  { color: var(--text); }
+.step.done .step-num    { background: var(--success); border-color: var(--success); color: #fff; }
+.step-lbl { color: var(--text2); }
+.step-line {
+  flex: 1; height: 1px; background: var(--border2);
+  margin: 0 12px; max-width: 60px;
+}
+
+/* Two-column grid */
+.payment-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .payment-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Card ─────────────────────────────────────────────── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 16px; font-weight: 700; letter-spacing: -0.2px;
+  margin-bottom: 22px;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(124,92,252,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+
+/* ── Order ID Banner ──────────────────────────────────── */
+.order-id-banner {
+  background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(155,125,253,0.08));
+  border: 1.5px solid rgba(124,92,252,0.35);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.order-id-left { display: flex; flex-direction: column; gap: 4px; }
+.order-id-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 1px;
+  color: var(--text2); text-transform: uppercase;
+}
+.order-id-value {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--accent2);
+  font-family: 'DM Sans', monospace;
+  text-transform: uppercase;
+  text-shadow: 0 0 24px rgba(124,92,252,0.4);
+}
+.order-id-right {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+}
+.order-id-date { font-size: 12px; color: var(--text2); }
+.order-id-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(34,197,94,0.12);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: var(--success);
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+}
+
+/* ── Detail Rows ──────────────────────────────────────── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+@media (max-width: 600px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+.detail-row { display: flex; flex-direction: column; gap: 4px; }
+.detail-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  color: var(--text2); text-transform: uppercase;
+}
+.detail-value {
+  font-size: 14px; font-weight: 500; color: var(--text);
+}
+
+/* Section divider */
+.section-divider {
+  height: 1px; background: var(--border);
+  margin: 20px 0;
+}
+
+/* ── Payment Methods ──────────────────────────────────── */
+.payment-options { display: flex; flex-direction: column; gap: 14px; }
+.pay-option {
+  position: relative; cursor: pointer;
+}
+.pay-option input[type="radio"] { display: none; }
+.pay-inner {
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--bg3);
+  transition: all .2s;
+  overflow: hidden;
+}
+.pay-option input:checked + .pay-inner {
+  border-color: var(--accent);
+  background: rgba(124,92,252,0.06);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+.pay-option:hover .pay-inner { border-color: var(--accent2); }
+.pay-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px;
+}
+.pay-radio {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border2);
+  flex-shrink: 0; transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pay-option input:checked + .pay-inner .pay-radio {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.pay-option input:checked + .pay-inner .pay-radio::after {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #fff;
+  display: block;
+}
+.pay-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.pay-info { flex: 1; }
+.pay-name { font-size: 14px; font-weight: 700; }
+.pay-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.pay-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.pay-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px; border: 1px solid;
+}
+.pay-badge.secure  { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); color: var(--success); }
+.pay-badge.instant { background: rgba(124,92,252,0.1); border-color: rgba(124,92,252,0.3); color: var(--accent2); }
+.pay-badge.bank    { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.3); color: #fbbf24; }
+
+/* Expandable pay details */
+.pay-details {
+  max-height: 0; overflow: hidden;
+  transition: max-height .35s ease, padding .3s ease;
+  border-top: 0px solid var(--border);
+}
+.pay-option input:checked + .pay-inner .pay-details {
+  max-height: 400px;
+  border-top: 1px solid var(--border);
+}
+.pay-details-inner { padding: 18px 18px 20px; }
+
+/* Online Payment Cards grid */
+.online-pay-methods {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-bottom: 12px;
+}
+.opm-card {
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 16px 10px;
+  background: var(--bg2);
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+}
+.opm-card:hover {
+  border-color: var(--accent);
+  background: rgba(124,92,252,0.06);
+}
+.opm-card.selected {
+  border-color: var(--accent);
+  background: rgba(124,92,252,0.1);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+.opm-icon {
+  font-size: 32px;
+  margin-bottom: 6px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.opm-icon img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.opm-name { font-size: 11px; font-weight: 600; color: var(--text2); }
+
+/* Bank transfer details */
+.bank-info-grid { display: flex; flex-direction: column; gap: 10px; }
+.bank-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+}
+.bank-row-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+.bank-row-value { font-size: 13px; font-weight: 700; color: var(--text); }
+.copy-btn {
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text2); font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 6px;
+  cursor: pointer; transition: all .2s; font-family: inherit;
+  display: flex; align-items: center; gap: 4px;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent2); }
+.copy-btn.copied { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: var(--success); }
+.bank-note {
+  background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+  font-size: 12px; color: #fbbf24; margin-top: 4px;
+  line-height: 1.6;
+}
+
+/* ── Order Summary Card (right) ───────────────────────── */
+.summary-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: sticky; top: 88px;
+}
+.summary-title {
+  font-size: 16px; font-weight: 700;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.summary-items { margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+.summary-item { display: flex; align-items: center; gap: 12px; }
+.si-img {
+  width: 52px; height: 52px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; overflow: hidden; font-size: 22px;
+}
+.si-img img { width: 100%; height: 100%; object-fit: cover; }
+.si-info { flex: 1; min-width: 0; }
+.si-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.si-qty-badge {
+  background: var(--bg3); border: 1px solid var(--border2);
+  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+  color: var(--text2);
+}
+.si-price { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.summary-sep { height: 1px; background: var(--border); margin: 4px 0 12px; }
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: var(--text2); margin-bottom: 9px;
+}
+.summary-row.total {
+  font-size: 16px; font-weight: 700; color: var(--text);
+  padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px;
+}
+.summary-row.total span:last-child { color: var(--accent2); }
+.free-tag { color: var(--success); font-weight: 600; font-size: 12px; }
+.summary-empty { text-align: center; padding: 24px 0; color: var(--text2); font-size: 13px; }
+
+/* ── Place Order Button ───────────────────────────────── */
+.btn-place-order {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--accent), #9b5de5);
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; margin-top: 18px;
+  transition: all .25s;
+  letter-spacing: 0.2px;
+  position: relative; overflow: hidden;
+}
+.btn-place-order::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity .2s;
+}
+.btn-place-order:hover::after { opacity: 1; }
+.btn-place-order:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(124,92,252,0.45); }
+.btn-place-order:active { transform: translateY(0); }
+.btn-place-order:disabled {
+  opacity: 0.45; cursor: not-allowed;
+  transform: none; box-shadow: none;
+}
+.btn-back {
+  width: 100%; padding: 12px;
+  background: transparent; border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text2); font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; margin-top: 10px;
+  transition: all .2s;
+}
+.btn-back:hover { border-color: var(--text2); color: var(--text); }
+.secure-note {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; color: var(--text2);
+  margin-top: 12px; opacity: .7;
+}
+
+/* ── WhatsApp Float ───────────────────────────────────── */
+.wa-float {
+  position: fixed; bottom: 24px; right: 24px; z-index: 200;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: #25d366;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+  transition: transform .2s, box-shadow .2s;
+}
+.wa-float:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,0.55); }
+.wa-float svg { width: 26px; height: 26px; fill: #fff; }
+
+/* ── Toast ────────────────────────────────────────────── */
+.cart-toast {
+  position: fixed; bottom: 88px; right: 24px; z-index: 999;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-size: 13px; font-weight: 500;
+  padding: 10px 18px; border-radius: 10px;
+  box-shadow: var(--shadow); opacity: 0;
+  transform: translateY(8px); transition: all .3s; pointer-events: none;
+}
+.cart-toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── Dark mode ────────────────────────────────────────── */
+body:not(.dark) {
+  --bg:     #f4f6fb;
+  --bg2:    #ffffff;
+  --bg3:    #f0f2f8;
+  --border: rgba(0,0,0,0.07);
+  --border2:rgba(0,0,0,0.12);
+  --text:   #111827;
+  --text2:  #6b7280;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+body:not(.dark) .logo-name { color: #f8f8fa; }
+body:not(.dark) .order-id-value { text-shadow: 0 0 14px rgba(124,92,252,0.2); }
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 600px) {
+  .payment-page { padding: 16px 1rem 60px; }
+  .card { padding: 20px; }
+  .navbar { padding: 0 1rem; }
+  .order-id-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .order-id-right { align-items: flex-start; }
+  .order-id-value { font-size: 22px; letter-spacing: 2px; }
+  .online-pay-methods { grid-template-columns: repeat(2, 1fr); }
+}
+.opm-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-cancel {
+  width: 100%; padding: 12px;
+  background: transparent; border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text2); font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; margin-top: 10px;
+  transition: all .2s;
+}
+.btn-cancel:hover { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-box">IF</div>
+    <div class="logo-texts">
+      <div class="logo-name">IFIX SOLUTION</div>
+      <div class="logo-sub">Apple Specialist · Sri Lanka</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <div class="toggle-wrap" id="themeBtn" title="Toggle theme">
+      <div class="toggle-knob" id="themeEmoji">&#9728;&#65039;</div>
+    </div>
+    <button class="nav-cart" onclick="window.location.href='shoppingcart.html'">
+      &#128722; Cart <span class="nav-cart-count" id="cartNum">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══ BREADCRUMB ═══ -->
+<div class="breadcrumb">
+  <a href="index.html">Home</a>
+  <span class="bc-sep">›</span>
+  <a href="shoppingcart.html">Cart</a>
+  <span class="bc-sep">›</span>
+  <a href="checkout.html">Checkout</a>
+  <span class="bc-sep">›</span>
+  <span>Payment</span>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<main class="payment-page">
+
+  <div class="payment-heading">
+    <h1>Payment</h1>
+    <p>Review your order and choose a payment method</p>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step done">
+      <div class="step-num">✓</div>
+      <div class="step-lbl">Information</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step active">
+      <div class="step-num">2</div>
+      <div class="step-lbl">Payment</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <div class="step-lbl">Confirmation</div>
+    </div>
+  </div>
+
+  <!-- ── Order ID Banner ── -->
+  <div class="order-id-banner">
+    <div class="order-id-left">
+      <div class="order-id-label">Order Reference</div>
+      <div class="order-id-value" id="orderIdDisplay">IF-000000</div>
+    </div>
+    <div class="order-id-right">
+      <div class="order-id-date" id="orderDateDisplay"></div>
+      <div class="order-id-badge">⚡ Order Pending</div>
+    </div>
+  </div>
+
+  <div class="payment-grid">
+
+    <!-- ── LEFT: Summary + Payment ── -->
+    <div class="payment-left">
+
+      <!-- Customer Details Summary -->
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">👤</div>
+          Customer Details
+        </div>
+        <div class="detail-grid" id="customerDetailsGrid">
+          <div class="detail-row">
+            <div class="detail-label">Full Name</div>
+            <div class="detail-value" id="detailName">—</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Email Address</div>
+            <div class="detail-value" id="detailEmail">—</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Phone Number</div>
+            <div class="detail-value" id="detailPhone">—</div>
+          </div>
+          <div class="detail-row" id="detailCompanyRow" style="display:none">
+            <div class="detail-label">Company</div>
+            <div class="detail-value" id="detailCompany">—</div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Shipping Details Summary -->
+        <div class="card-title" style="margin-bottom:14px">
+          <div class="card-title-icon">📦</div>
+          Shipping Details
+        </div>
+        <div class="detail-grid">
+          <div class="detail-row" style="grid-column: 1 / -1;">
+            <div class="detail-label">Street Address</div>
+            <div class="detail-value" id="detailStreet">—</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">City</div>
+            <div class="detail-value" id="detailCity">—</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Postal Code</div>
+            <div class="detail-value" id="detailPostal">—</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Delivery Zone</div>
+            <div class="detail-value" id="detailZone">—</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Shipping Cost</div>
+            <div class="detail-value" style="color: var(--success);">Free</div>
+          </div>
+          <div class="detail-row" id="detailNoteRow" style="display:none; grid-column: 1 / -1;">
+            <div class="detail-label">Order Note</div>
+            <div class="detail-value" id="detailNote">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-icon">💳</div>
+          Payment Method
+        </div>
+
+        <div class="payment-options">
+
+          <!-- Option 1: Online Payment -->
+          <label class="pay-option">
+            <input type="radio" name="payMethod" value="online" id="payOnline" checked>
+            <div class="pay-inner">
+              <div class="pay-header">
+                <div class="pay-radio"></div>
+                <div class="pay-icon">🌐</div>
+                <div class="pay-info">
+                  <div class="pay-name">Online Payment</div>
+                  <div class="pay-desc">Pay securely via card, PayHere, FriMi, or eZ Cash</div>
+                  <div class="pay-badges">
+                    <span class="pay-badge secure">🔒 SSL Secured</span>
+                    <span class="pay-badge instant">⚡ Instant</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pay-details">
+                <div class="pay-details-inner">
+                  <div style="font-size:13px; color:var(--text2); margin-bottom:12px;">Select your preferred payment method:</div>
+                  <div class="online-pay-methods">
+  <div class="opm-card selected" id="opm-payhere" onclick="selectOPM('payhere', this)">
+    <div class="opm-icon">
+      <img src="payhere.png" alt="PayHere" onerror="this.outerHTML='💳'" style="width:58px;height:36px;object-fit:contain;">
+    </div>
+    <div class="opm-name">PayHere</div>
+  </div>
+  <div class="opm-card" id="opm-visa" onclick="selectOPM('visa', this)">
+    <div class="opm-icon" style="display:flex;gap:3px;justify-content:center;align-items:center;">
+      <img src="visa.png" alt="Visa" onerror="this.style.display='none'" style="width:36px;height:auto;object-fit:contain;">
+      <img src="mc.png" alt="Master" onerror="this.style.display='none'" style="width:36px;height:auto;object-fit:contain;">
+    </div>
+    <div class="opm-name">Visa / Master</div>
+  </div>
+  <div class="opm-card" id="opm-frimi" onclick="selectOPM('frimi', this)">
+    <div class="opm-icon">
+      <img src="frimi.png" alt="FriMi" onerror="this.outerHTML='📲'" style="width:36px;height:36px;object-fit:contain;border-radius:8px;">
+    </div>
+    <div class="opm-name">FriMi</div>
+  </div>
+  <div class="opm-card" id="opm-ezcash" onclick="selectOPM('ezcash', this)">
+    <div class="opm-icon">
+      <img src="ezcash.png" alt="eZ Cash" onerror="this.outerHTML='💰'" style="width:36px;height:36px;object-fit:contain;border-radius:8px;">
+    </div>
+    <div class="opm-name">eZ Cash</div>
+  </div>
+  <div class="opm-card" id="opm-mcash" onclick="selectOPM('mcash', this)">
+    <div class="opm-icon">
+      <img src="mcash.png" alt="mCash" onerror="this.outerHTML='📱'" style="width:36px;height:36px;object-fit:contain;border-radius:8px;">
+    </div>
+    <div class="opm-name">mCash</div>
+  </div>
+  <div class="opm-card" id="opm-genie" onclick="selectOPM('genie', this)">
+    <div class="opm-icon">
+      <img src="genie.png" alt="Genie" onerror="this.outerHTML='🧞'" style="width:36px;height:36px;object-fit:contain;border-radius:8px;">
+    </div>
+    <div class="opm-name">Genie</div>
+  </div>
+</div>
+                  <div style="font-size:12px; color:var(--text2); margin-top:8px;">
+                    🔒 You will be redirected to the secure payment gateway after confirming your order.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </label>
+
+          <!-- Option 2: Bank Transfer -->
+          <label class="pay-option">
+            <input type="radio" name="payMethod" value="bank" id="payBank">
+            <div class="pay-inner">
+              <div class="pay-header">
+                <div class="pay-radio"></div>
+                <div class="pay-icon">🏛️</div>
+                <div class="pay-info">
+                  <div class="pay-name">Bank Transfer</div>
+                  <div class="pay-desc">Direct deposit to our bank account</div>
+                  <div class="pay-badges">
+                    <span class="pay-badge bank">🏦 Manual Verify</span>
+                    <span class="pay-badge secure">🔒 Safe</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pay-details">
+                <div class="pay-details-inner">
+                  <div class="bank-info-grid">
+                    <div class="bank-row">
+                      <div>
+                        <div class="bank-row-label">Bank Name</div>
+                        <div class="bank-row-value">Commercial Bank of Ceylon</div>
+                      </div>
+                    </div>
+                    <div class="bank-row">
+                      <div style="flex:1;">
+                        <div class="bank-row-label">Account Name</div>
+                        <div class="bank-row-value">IFIX SOLUTION (PVT) LTD</div>
+                      </div>
+                      <button class="copy-btn" onclick="copyText('IFIX SOLUTION (PVT) LTD', this)">📋 Copy</button>
+                    </div>
+                    <div class="bank-row">
+                      <div style="flex:1;">
+                        <div class="bank-row-label">Account Number</div>
+                        <div class="bank-row-value" id="accNum">8012345678</div>
+                      </div>
+                      <button class="copy-btn" onclick="copyText('8012345678', this)">📋 Copy</button>
+                    </div>
+                    <div class="bank-row">
+                      <div style="flex:1;">
+                        <div class="bank-row-label">Branch</div>
+                        <div class="bank-row-value">Colombo 03</div>
+                      </div>
+                    </div>
+                    <div class="bank-row">
+                      <div style="flex:1;">
+                        <div class="bank-row-label">Branch Code</div>
+                        <div class="bank-row-value">010</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="bank-note" style="margin-top:14px;">
+                    ⚠️ <strong>Important:</strong> Please use your Order ID <strong id="bankOrderRef">—</strong> as the payment reference. 
+                    Send your deposit slip via WhatsApp to <strong>+94 77 751 0638</strong> for order confirmation. 
+                    Orders are processed within 24 hours after payment verification.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </label>
+
+        </div>
+      </div>
+
+    </div><!-- /payment-left -->
+
+    <!-- ── RIGHT: Order Summary ── -->
+    <div class="payment-right">
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+
+        <div class="summary-items" id="summaryItems">
+          <div class="summary-empty">Loading items...</div>
+        </div>
+
+        <div class="summary-sep"></div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">LKR 0</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span class="free-tag">Free</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="summaryTotal">LKR 0</span>
+        </div>
+
+        <button class="btn-place-order" id="placeOrderBtn" onclick="handlePlaceOrder()">
+          🔒 Place Order
+        </button>
+       <button class="btn-cancel" onclick="cancelOrder()">
+  Cancel order
+</button>
+        <div class="secure-note">
+          🔒 SSL Secured &nbsp;·&nbsp; Your data is safe
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /payment-grid -->
+
+</main>
+
+<div style="text-align:center;font-size:12px;color:#8b92a5;padding:24px;border-top:1px solid rgba(255,255,255,0.07)">
+  © 2026 IFIX SOLUTION. All rights reserved. · Sri Lanka's most trusted Apple specialist.
+</div>
+
+<a class="wa-float" href="https://wa.me/94777510638" target="_blank" rel="noopener" title="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<div class="cart-toast" id="cartToast"></div>
+
+<script>
+// ── Theme ────────────────────────────────────────────────
+(function(){
+  var body  = document.body;
+  var btn   = document.getElementById('themeBtn');
+  var emoji = document.getElementById('themeEmoji');
+  if (localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark');
+    emoji.textContent = '🌙';
+  } else {
+    body.classList.remove('dark');
+    emoji.textContent = '☀️';
+  }
+  btn.addEventListener('click', function(){
+    var dark = body.classList.toggle('dark');
+    emoji.textContent = dark ? '🌙' : '☀️';
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+})();
+
+// ── Helpers ──────────────────────────────────────────────
+function getCart(){
+  try{ return JSON.parse(localStorage.getItem('ifixCart'))||[]; }catch(_){ return []; }
+}
+function getOrderData(){
+  try{ return JSON.parse(localStorage.getItem('ifixOrderData'))||null; }catch(_){ return null; }
+}
+function parsePrice(str){
+  if(!str) return 0;
+  return parseInt(String(str).replace(/[^\d]/g,''),10)||0;
+}
+function fmtPrice(n){
+  return 'LKR ' + n.toLocaleString('en-US');
+}
+function totalQty(cart){ return cart.reduce(function(s,i){return s+i.qty;},0); }
+function toast(msg){
+  var t = document.getElementById('cartToast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+// ── Generate Order ID ─────────────────────────────────────
+function generateOrderId(){
+  var existing = sessionStorage.getItem('ifixOrderId');
+  if(existing) return existing;
+  var num = Math.floor(100000 + Math.random() * 900000);
+  var id = 'IF-' + num;
+  sessionStorage.setItem('ifixOrderId', id);
+  return id;
+}
+
+// ── Badge ─────────────────────────────────────────────────
+function updateBadge(){
+  var el = document.getElementById('cartNum');
+  if(el) el.textContent = totalQty(getCart());
+}
+updateBadge();
+
+// ── Populate Order Details ────────────────────────────────
+function populateDetails(){
+  var orderId = generateOrderId();
+  document.getElementById('orderIdDisplay').textContent = orderId;
+  document.getElementById('bankOrderRef').textContent   = orderId;
+
+  // Date
+  var now = new Date();
+  var opts = { year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('orderDateDisplay').textContent = now.toLocaleDateString('en-US', opts);
+
+  // Try to get data saved from checkout
+  var data = getOrderData();
+  if(data){
+    document.getElementById('detailName').textContent  = data.firstName + ' ' + data.lastName;
+    document.getElementById('detailEmail').textContent = data.email;
+    document.getElementById('detailPhone').textContent = data.phone;
+    if(data.company){
+      document.getElementById('detailCompany').textContent = data.company;
+      document.getElementById('detailCompanyRow').style.display = '';
+    }
+    document.getElementById('detailStreet').textContent = data.street;
+    document.getElementById('detailCity').textContent   = data.city;
+    document.getElementById('detailPostal').textContent = data.postal;
+    document.getElementById('detailZone').textContent   = data.zone === 'inside' ? '🏙️ Inside Colombo' : '🗺️ Outside Colombo';
+    if(data.note){
+      document.getElementById('detailNote').textContent = data.note;
+      document.getElementById('detailNoteRow').style.display = '';
+    }
+  } else {
+    // Fallback — show dashes (user came directly or no data saved)
+    ['detailName','detailEmail','detailPhone','detailStreet','detailCity','detailPostal','detailZone']
+      .forEach(function(id){ document.getElementById(id).textContent = '—'; });
+  }
+}
+populateDetails();
+
+// ── Render Cart Items ─────────────────────────────────────
+function renderSummary(){
+  var cart = getCart();
+  var itemsEl = document.getElementById('summaryItems');
+
+  if(!cart.length){
+    itemsEl.innerHTML = '<div class="summary-empty">No items found.<br><a href="iphone.html" style="color:var(--accent2)">Continue Shopping</a></div>';
+    document.getElementById('summarySubtotal').textContent = 'LKR 0';
+    document.getElementById('summaryTotal').textContent    = 'LKR 0';
+    document.getElementById('placeOrderBtn').disabled = true;
+    return;
+  }
+
+  var html = '';
+  cart.forEach(function(item){
+    var price = parsePrice(item.price) * item.qty;
+    var imgHtml = item.img
+      ? '<img src="'+item.img+'" alt="'+item.name+'" onerror="this.style.display=\'none\'">'
+      : '📱';
+    html += '<div class="summary-item">';
+    html +=   '<div class="si-img">'+imgHtml+'</div>';
+    html +=   '<div class="si-info">';
+    html +=     '<div class="si-name">'+item.name+'</div>';
+    html +=     '<div class="si-meta">';
+    if(item.storage) html += item.storage;
+    if(item.color)   html += (item.storage?' · ':'')+item.color;
+    html +=     '</div>';
+    html +=   '</div>';
+    html +=   '<span class="si-qty-badge">x'+item.qty+'</span>';
+    html +=   '<div class="si-price">'+fmtPrice(price)+'</div>';
+    html += '</div>';
+  });
+  itemsEl.innerHTML = html;
+
+  var subtotal = 0;
+  cart.forEach(function(item){ subtotal += parsePrice(item.price) * item.qty; });
+  document.getElementById('summarySubtotal').textContent = fmtPrice(subtotal);
+  document.getElementById('summaryTotal').textContent    = fmtPrice(subtotal);
+}
+renderSummary();
+
+// ── Online Pay Method Selector ────────────────────────────
+function selectOPM(key, el){
+  document.querySelectorAll('.opm-card').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+
+// ── Copy helper ───────────────────────────────────────────
+function copyText(text, btn){
+  navigator.clipboard.writeText(text).then(function(){
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ Copied';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 Copy'; }, 2000);
+  }).catch(function(){
+    // Fallback
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ Copied';
+    setTimeout(function(){ btn.classList.remove('copied'); btn.innerHTML = '📋 Copy'; }, 2000);
+  });
+}
+
+// ── Place Order Handler ───────────────────────────────────
+function handlePlaceOrder(){
+  var cart = getCart();
+  if(!cart.length){ toast('Your cart is empty'); return; }
+
+  var payMethod = document.querySelector('input[name="payMethod"]:checked').value;
+  var orderId   = document.getElementById('orderIdDisplay').textContent;
+  var data      = getOrderData();
+
+  if(payMethod === 'online'){
+    // Build WhatsApp message for online payment
+    var msg = '🛒 *New Order — IFIX SOLUTION*\n\n';
+    msg += '*Order ID: ' + orderId + '*\n';
+    msg += '*Payment Method: Online Payment*\n\n';
+    if(data){
+      msg += '*Customer Details*\n';
+      msg += 'Name: ' + data.firstName + ' ' + data.lastName + '\n';
+      msg += 'Email: ' + data.email + '\n';
+      msg += 'Phone: ' + data.phone + '\n';
+      if(data.company) msg += 'Company: ' + data.company + '\n';
+      msg += '\n*Shipping Address*\n';
+      msg += data.street + '\n';
+      msg += data.city + ', ' + data.postal + '\n';
+      msg += 'Zone: ' + (data.zone === 'inside' ? 'Inside Colombo' : 'Outside Colombo') + '\n';
+    }
+    msg += '\n*Order Items*\n';
+    var subtotal = 0;
+    cart.forEach(function(item){
+      msg += '• ' + item.name;
+      if(item.storage) msg += ' (' + item.storage + ')';
+      if(item.color)   msg += ' - ' + item.color;
+      msg += ' x' + item.qty + ' = LKR ' + (parsePrice(item.price) * item.qty).toLocaleString('en-US') + '\n';
+      subtotal += parsePrice(item.price) * item.qty;
+    });
+    msg += '\n*Total: LKR ' + subtotal.toLocaleString('en-US') + '*';
+    msg += '\n*Shipping: Free*';
+    msg += '\n\nPlease send payment gateway link. Thank you!';
+    window.open('https://wa.me/94777510638?text=' + encodeURIComponent(msg), '_blank');
+
+  } else {
+    // Bank transfer — WhatsApp message
+    var msg2 = '🏦 *Bank Transfer Order — IFIX SOLUTION*\n\n';
+    msg2 += '*Order ID: ' + orderId + '*\n';
+    msg2 += '*Payment Method: Bank Transfer*\n\n';
+    if(data){
+      msg2 += '*Customer Details*\n';
+      msg2 += 'Name: ' + data.firstName + ' ' + data.lastName + '\n';
+      msg2 += 'Email: ' + data.email + '\n';
+      msg2 += 'Phone: ' + data.phone + '\n';
+      msg2 += '\n*Shipping Address*\n';
+      msg2 += data.street + '\n';
+      msg2 += data.city + ', ' + data.postal + '\n';
+      msg2 += 'Zone: ' + (data.zone === 'inside' ? 'Inside Colombo' : 'Outside Colombo') + '\n';
+    }
+    msg2 += '\n*Order Items*\n';
+    var sub2 = 0;
+    cart.forEach(function(item){
+      msg2 += '• ' + item.name;
+      if(item.storage) msg2 += ' (' + item.storage + ')';
+      if(item.color)   msg2 += ' - ' + item.color;
+      msg2 += ' x' + item.qty + ' = LKR ' + (parsePrice(item.price) * item.qty).toLocaleString('en-US') + '\n';
+      sub2 += parsePrice(item.price) * item.qty;
+    });
+    msg2 += '\n*Total: LKR ' + sub2.toLocaleString('en-US') + '*';
+    msg2 += '\n*Shipping: Free*';
+    msg2 += '\n\nBank deposit slip attached. Reference: ' + orderId + '. Please confirm. Thank you!';
+    window.open('https://wa.me/94777510638?text=' + encodeURIComponent(msg2), '_blank');
+  }
+
+  toast('Order placed! Redirecting to WhatsApp…');
+}
+// ── Cancel Order ──────────────────────────────────────────
+function cancelOrder(){
+  localStorage.removeItem('ifixCart');
+  localStorage.removeItem('ifixOrderData');
+  sessionStorage.removeItem('ifixOrderId');
+  window.location.href = 'index.html';
+}
+</script>
+
+<!-- 
+  ═══════════════════════════════════════════════════════
+  CHECKOUT → PAYMENT INTEGRATION
+  ═══════════════════════════════════════════════════════
+  In checkout.html, update handleProceed() to save form
+  data before navigating to payment.html:
+
+  function handleProceed(){
+    var allValid = requiredFields.every(function(id){ return validateField(id); });
+    if(!allValid){ toast('Please fill in all required fields'); return; }
+    var cart = getCart();
+    if(!cart.length){ toast('Your cart is empty'); return; }
+
+    // Save order data for payment page
+    var zone = document.querySelector('input[name="zone"]:checked').value;
+    var orderData = {
+      firstName: document.getElementById('firstName').value.trim(),
+      lastName:  document.getElementById('lastName').value.trim(),
+      email:     document.getElementById('email').value.trim(),
+      phone:     document.getElementById('phone').value.trim(),
+      company:   document.getElementById('company').value.trim(),
+      street:    document.getElementById('street').value.trim(),
+      city:      document.getElementById('city').value.trim(),
+      postal:    document.getElementById('postal').value.trim(),
+      zone:      zone,
+      note:      document.getElementById('orderNote') ? document.getElementById('orderNote').value.trim() : ''
+    };
+    localStorage.setItem('ifixOrderData', JSON.stringify(orderData));
+    window.location.href = 'payment.html';
+  }
+  ═══════════════════════════════════════════════════════
+-->
+</body>
+</html>
